@@ -1,4 +1,4 @@
-# Oray X1 Pro HONK 无线功率覆盖
+# Oray X1 Pro 大功率固件 内置 HONK
 
 适用于 Oray X1 Pro 的 ImmortalWrt 25.12-SNAPSHOT HONK（2026-11-21，内核 6.12.116，MediaTek MTWiFi）。
 
