@@ -1,0 +1,31 @@
+--- a/usr/share/ucode/mtwifi/driver.uc
++++ b/usr/share/ucode/mtwifi/driver.uc
+@@ -45,8 +45,20 @@
+ // set vif up
+ export function ifup(ifname) {
+ 	if (wait_for_iface(ifname)) {
+-		system(`ifconfig ${ifname} up`);
++		let result = system(`ifconfig ${ifname} up`);
+ 		log.notice(`[Driver] ifconfig up ${ifname}`);
++		if (result == 0 && (ifname == "ra0" || ifname == "rax0") &&
++		    trim(fs.readfile("/tmp/sysinfo/board_name") || "") == "oray,x1-pro") {
++			if (ifname == "ra0") {
++				// Channel 3 starts at 22 dBm for all four CCK rates.
++				system("LC_ALL=C iwconfig ra0 | grep -q 'Mode:Master.*Frequency:2[.]422 GHz' && " +
++				       "iwpriv ra0 set TxPowerBoostCtrl=0:0:0:4:22:22:22:22");
++			} else {
++				// Channel 64 starts at 21.5 dBm for OFDM 6–18 Mbps.
++				system("LC_ALL=C iwconfig rax0 | grep -q 'Mode:Master.*Frequency:5[.]32 GHz' && " +
++				       "iwpriv rax0 set TxPowerBoostCtrl=1:1:0:8:23:23:23:23:0:0:0:0");
++			}
++		}
+ 	}
+ };
+ 
+@@ -191,4 +203,4 @@
+ 			trigger_apcli(mtwifi_ifname);
+ 			break;
+ 	}
+-};
+\ No newline at end of file
++};
